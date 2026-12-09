@@ -1,0 +1,19 @@
+# Backup Metabase: berisi email, hash password, token sesi, kredensial DB
+dashboard/backup_metabase.sql
+
+# Data tweet mentah/olahan (username & teks tweet asli)
+data/*.sql
+data/*.csv
+analytics/*.csv
+
+# Kredensial
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

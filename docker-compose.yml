@@ -1,0 +1,57 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: klitih-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: klitih
+      POSTGRES_PASSWORD: klitih123
+      POSTGRES_DB: n8n
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./init-db:/docker-entrypoint-initdb.d
+
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: klitih-n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      - DB_TYPE=postgresdb
+      - DB_POSTGRESDB_HOST=postgres
+      - DB_POSTGRESDB_PORT=5432
+      - DB_POSTGRESDB_DATABASE=n8n
+      - DB_POSTGRESDB_USER=klitih
+      - DB_POSTGRESDB_PASSWORD=klitih123
+      - GENERIC_TIMEZONE=Asia/Jakarta
+      - TZ=Asia/Jakarta
+      - N8N_SECURE_COOKIE=false
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./data:/home/node/data
+    depends_on:
+      - postgres
+
+  metabase:
+    image: metabase/metabase:latest
+    container_name: klitih-metabase
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - MB_DB_TYPE=postgres
+      - MB_DB_DBNAME=metabase
+      - MB_DB_PORT=5432
+      - MB_DB_USER=klitih
+      - MB_DB_PASS=klitih123
+      - MB_DB_HOST=postgres
+      - JAVA_TIMEZONE=Asia/Jakarta
+    depends_on:
+      - postgres
+
+volumes:
+  pg_data:
+  n8n_data:
